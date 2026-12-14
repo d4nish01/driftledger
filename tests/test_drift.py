@@ -65,3 +65,19 @@ def test_missing_baseline_and_invalid_input(tmp_path):
             ).status_code
             == 422
         )
+
+
+def test_delete_removes_the_feature_and_allows_rebaseline(tmp_path):
+    path = tmp_path / "monitor.db"
+    baseline = {"edges": [100], "values": [80] * 20}
+    with TestClient(create_app(path)) as client:
+        assert client.post(f"{ROOT}/baseline", json=baseline).status_code == 201
+        assert (
+            client.post(f"{ROOT}/windows/w1", json={"values": [140] * 20}).status_code
+            == 201
+        )
+        assert client.delete(f"/features/latency").status_code == 204
+        assert client.get(f"{ROOT}/windows/w1").status_code == 404
+        # the key is free again, so the feature can be rebaselined
+        assert client.post(f"{ROOT}/baseline", json=baseline).status_code == 201
+        assert client.delete("/features/absent").status_code == 404
