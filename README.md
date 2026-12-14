@@ -29,6 +29,11 @@ python -c 'import json; print(json.dumps({"values":[140]*20}))' | \
 curl -fsS http://127.0.0.1:8000/features/latency/windows/shifted
 ```
 
+Delete a feature, its baseline and all its windows with
+`curl -X DELETE http://127.0.0.1:8000/features/latency` (204 on success, 404 if
+the feature has no baseline). The baseline endpoint refuses to overwrite an
+existing key, so this is how a feature gets rebaselined.
+
 This synthetic example produces `baseline_counts: [20, 0]`, `window_counts: [0, 20]`, `distance: 1.0`, and `status: "drift"`. A repeated baseline or window identifier gets HTTP 409; use a new feature key for a new baseline or a new window identifier for another observation.
 
 ## How it works
