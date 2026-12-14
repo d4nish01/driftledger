@@ -120,6 +120,18 @@ def create_app(path: str | Path | None = None) -> FastAPI:
             "window_samples": len(body.values),
         }
 
+    @api.delete("/features/{feature}", status_code=204)
+    def delete_feature(feature: Key):
+        """Remove a feature, its baseline and every window recorded for it.
+
+        The baseline endpoint refuses to overwrite an existing key, so without
+        this the only way to rebaseline a feature is to invent a new name.
+        """
+        with connect(db_path) as db:
+            baseline_for(db, feature)
+            db.execute("DELETE FROM windows WHERE feature=?", (feature,))
+            db.execute("DELETE FROM baselines WHERE feature=?", (feature,))
+
     @api.get("/features/{feature}/windows/{window_id}")
     def report(feature: Key, window_id: Key):
         with connect(db_path) as db:
