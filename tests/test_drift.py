@@ -76,7 +76,7 @@ def test_delete_removes_the_feature_and_allows_rebaseline(tmp_path):
             client.post(f"{ROOT}/windows/w1", json={"values": [140] * 20}).status_code
             == 201
         )
-        assert client.delete(f"/features/latency").status_code == 204
+        assert client.delete("/features/latency").status_code == 204
         assert client.get(f"{ROOT}/windows/w1").status_code == 404
         # the key is free again, so the feature can be rebaselined
         assert client.post(f"{ROOT}/baseline", json=baseline).status_code == 201
